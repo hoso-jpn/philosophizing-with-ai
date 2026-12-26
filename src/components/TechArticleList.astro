@@ -1,0 +1,52 @@
+---
+import FormattedDate from './FormattedDate.astro';
+import { articlePath } from '../lib/site-urls';
+
+export type TechArticleItem = { slug: string; title: string; date: string; description?: string | null };
+
+interface Props {
+  posts: readonly TechArticleItem[];
+}
+
+const { posts } = Astro.props;
+---
+{posts.length > 0 ? (
+  <ul class="tech-list">
+    {posts.map((post) => (
+      <li class="tech-item">
+        <div class="tech-date"><FormattedDate date={post.date} /></div>
+        <a class="tech-link" href={articlePath(post.slug)}>
+          <h2 class="tech-title">{post.title}</h2>
+        </a>
+        {post.description && <p class="tech-summary">{post.description}</p>}
+      </li>
+    ))}
+  </ul>
+) : (
+  <p class="tech-empty">技術記事はまだありません。</p>
+)}
+
+<style>
+  .tech-list { padding: 0; margin: 0; list-style: none; }
+  .tech-item {
+    min-width: 0;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .tech-date { font-size: 0.9rem; color: var(--text-muted); }
+  .tech-link { text-decoration: none; }
+  .tech-link:focus-visible { outline: 2px solid var(--green-bright); outline-offset: 2px; }
+  .tech-title {
+    margin: 0.2rem 0 0;
+    font-size: 1.3rem;
+    color: var(--green-bright);
+    overflow-wrap: anywhere;
+  }
+  .tech-summary {
+    margin: 0.5rem 0 0;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+</style>

@@ -1,7 +1,11 @@
 ---
+import FallbackImage from '../../assets/blog-placeholder-1.jpg';
+import { buildBlogPostingJsonLd, serializeJsonLd } from '../../lib/article-structured-data';
+import { canonicalUrl } from '../../lib/site-urls';
 import BaseHead from '../BaseHead.astro';
 import Footer from '../Footer.astro';
 import Header from '../Header.astro';
+import ArticleAuthor from './ArticleAuthor.astro';
 import ArticleHeader from './ArticleHeader.astro';
 
 interface Props {
@@ -31,9 +35,24 @@ const afterContent = Astro.slots.has('after-content')
   ? await Astro.slots.render('after-content')
   : '';
 const hasAfterContent = afterContent.trim() !== '';
+
+// 構造化データ。image は og:image と同じく、アイキャッチが無ければ既定画像を使う
+const articleUrl = canonicalUrl(Astro.url.pathname, Astro.site).toString();
+const jsonLd = serializeJsonLd(buildBlogPostingJsonLd({
+  title: props.title,
+  description: props.description,
+  url: articleUrl,
+  datePublished: props.pubDate,
+  image: new URL(props.heroImage || FallbackImage.src, articleUrl).toString(),
+  tags: props.tags,
+  site: Astro.site ?? articleUrl,
+}));
 ---
 <html lang="ja">
-  <head><BaseHead title={props.title} description={props.description} /></head>
+  <head>
+    <BaseHead title={props.title} description={props.description} type="article" publishedTime={props.pubDate} />
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
+  </head>
   <body>
     <Header />
     <main class="article-main">
@@ -47,6 +66,7 @@ const hasAfterContent = afterContent.trim() !== '';
         />
         <hr />
         <div class="article-body"><slot /></div>
+        <ArticleAuthor />
         {hasAfterContent && <footer class="article-footer" set:html={afterContent} />}
       </article>
     </main>
