@@ -1,11 +1,15 @@
 ---
+import { PARENT_SITE_LINK_ENABLED, PARENT_SITE_URL } from '../consts';
+
 const today = new Date();
 ---
 
 <footer>
 	<div class="footer-inner">
 		<span class="copy">© {today.getFullYear()} Philosophizing with AI</span>
-		<a href="https://florigen.ai" target="_blank" rel="noreferrer" class="footer-link">Florigen AI</a>
+		{PARENT_SITE_LINK_ENABLED && (
+			<a href={PARENT_SITE_URL} target="_blank" rel="noreferrer" class="footer-link">Florigen AI</a>
+		)}
 	</div>
 </footer>
 <style>
