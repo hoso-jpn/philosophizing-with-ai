@@ -1,5 +1,5 @@
 ---
-import { SITE_TITLE } from '../consts';
+import { PARENT_SITE_LINK_ENABLED, PARENT_SITE_URL, SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
 ---
 
@@ -15,9 +15,11 @@ import HeaderLink from './HeaderLink.astro';
 			<HeaderLink href="/tech">Tech</HeaderLink>
 			<HeaderLink href="/about">About</HeaderLink>
 		</div>
-		<a href="https://florigen.ai" target="_blank" rel="noreferrer" class="parent-link">
-			florigen.ai ↗
-		</a>
+		{PARENT_SITE_LINK_ENABLED && (
+			<a href={PARENT_SITE_URL} target="_blank" rel="noreferrer" class="parent-link">
+				florigen.ai ↗
+			</a>
+		)}
 	</nav>
 </header>
 <style>

@@ -23,3 +23,13 @@ export const HOME_INTRO_PARAGRAPHS: readonly string[] = [
   'AIとの対話と、研究・実装の経験を手がかりに、意識・自由意志・価値や意味、統計学や生命の仕組みを考える個人ブログです。',
   '哲学的な考察からAIの技術検証まで、根拠と推論、筆者の立場を区別しながら記録しています。',
 ];
+
+/**
+ * 親サイト florigen.ai へのリンク（Header / Footer）。
+ *
+ * florigen.ai は公開前で Basic 認証がかかっており、読者がリンクを開くと認証画面に
+ * 当たる。公開されるまでは `PARENT_SITE_LINK_ENABLED` を false にしてリンクを出さない。
+ * 公開後はこの 1 行を true に戻せば Header / Footer の両方にリンクが戻る。
+ */
+export const PARENT_SITE_LINK_ENABLED = false;
+export const PARENT_SITE_URL = 'https://florigen.ai';
