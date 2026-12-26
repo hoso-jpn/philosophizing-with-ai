@@ -1,0 +1,60 @@
+---
+import { AUTHOR_BIO, AUTHOR_LINKS, AUTHOR_NAME, AUTHOR_PROFILE_PATH } from '../../lib/author';
+---
+<aside class="article-author" aria-labelledby="article-author-heading">
+  <h2 id="article-author-heading" class="article-author__heading">この記事を書いた人</h2>
+  <p class="article-author__name">{AUTHOR_NAME}</p>
+  <p class="article-author__bio">{AUTHOR_BIO}</p>
+  <ul class="article-author__links">
+    {AUTHOR_LINKS.map((link) => (
+      <li><a href={link.url} target="_blank" rel="noreferrer me">{link.label} ↗</a></li>
+    ))}
+    <li><a href={AUTHOR_PROFILE_PATH}>このブログについて</a></li>
+  </ul>
+</aside>
+
+<style>
+  .article-author {
+    margin-top: 3rem;
+    padding: 1.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .article-author__heading {
+    margin: 0 0 0.75rem;
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.15em;
+    color: var(--green-light);
+  }
+  .article-author__name {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+  .article-author__bio {
+    margin: 0 0 1rem;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+  .article-author__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .article-author__links a {
+    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+    color: var(--green-light);
+    text-decoration: none;
+  }
+  .article-author__links a:hover { color: var(--green-bright); }
+  .article-author__links a:focus-visible { outline: 2px solid var(--green-bright); outline-offset: 2px; }
+</style>

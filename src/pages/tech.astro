@@ -1,0 +1,38 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import TechArticleList from '../components/TechArticleList.astro';
+import { SITE_TITLE } from '../consts';
+import { articleDescription } from '../lib/article-metadata';
+import { getPosts } from '../lib/notion';
+import { getTechPosts, TECH_SERIES } from '../lib/tech-posts';
+
+// 技術記事の一覧。対象シリーズは lib/tech-posts.ts の TECH_SERIES で決める
+const posts = getTechPosts(await getPosts()).map((post) => ({
+  slug: post.slug,
+  title: post.title,
+  date: post.date,
+  description: articleDescription(post),
+}));
+const description = `${TECH_SERIES.join('・')}シリーズの技術記事の一覧。ローカルLLMやAIシステムの実装・検証の記録です。`;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <BaseHead title={`技術記事 | ${SITE_TITLE}`} description={description} />
+  </head>
+  <body>
+    <Header />
+    <main>
+      <section style="max-width: 720px; margin: auto; padding: 1em;">
+        <h1>技術記事</h1>
+        <p>{TECH_SERIES.join('・')}シリーズの記事を、連番順に掲載しています。</p>
+        <hr />
+        <TechArticleList posts={posts} />
+      </section>
+    </main>
+    <Footer />
+  </body>
+</html>

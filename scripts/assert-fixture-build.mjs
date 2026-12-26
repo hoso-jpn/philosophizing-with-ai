@@ -277,6 +277,39 @@ for (const className of ['featured-link', 'home-about-link']) {
   );
 }
 
+// 記事ページ: og:type=article と BlogPosting の構造化データ、末尾の著者欄
+assert.match(html, /<meta property="og:type" content="article">/, '記事ページの og:type が article ではありません');
+assert.match(html, /<meta property="article:published_time" content="2026-09-08">/, '記事の公開日 meta がありません');
+const jsonLdBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+assert.equal(jsonLdBlocks.length, 1, '記事ページの JSON-LD が 1 つではありません');
+const posting = JSON.parse(jsonLdBlocks[0]);
+assert.equal(posting['@context'], 'https://schema.org');
+assert.equal(posting['@type'], 'BlogPosting');
+assert.equal(posting.headline, 'AIと統計学03；Renderer fixture');
+assert.equal(posting.datePublished, '2026-09-08');
+assert.equal(posting.mainEntityOfPage['@id'], posting.url);
+assert.match(posting.url, /^https:\/\/blog\.florigen\.ai\//);
+assert.match(posting.image[0], /^https:\/\/blog\.florigen\.ai\//);
+assert.equal(posting.author['@type'], 'Person');
+assert.equal(posting.author.name, 'Hoso');
+assert.equal(posting.author.url, 'https://blog.florigen.ai/about');
+assert.match(html, /<aside class="article-author"[^>]*aria-labelledby="article-author-heading"/, '記事末尾に著者欄がありません');
+assert.match(html, /href="https:\/\/researchmap\.jp\/hosokawa-yusuke"/, '著者欄に researchmap がありません');
+assert.doesNotMatch(html, /mailto:/, '著者欄に連絡先メールが出ています');
+// 著者欄は本文の後、シリーズ navigation・コメント欄（記事後 footer）の前
+assert.ok(
+  html.indexOf('class="article-author"') > html.indexOf('class="article-body"') &&
+    html.indexOf('class="article-author"') < html.indexOf('<footer class="article-footer"'),
+  '著者欄の位置が本文と記事後 footer の間ではありません',
+);
+assert.match(noSeriesHtml, /class="article-author"/, 'シリーズ外の記事に著者欄がありません');
+assertScopedStyleApplies(css, 'article-author', 'border-radius:8px');
+
+// 技術記事一覧: 対象シリーズだけを連番順に描く
+const techHtml = await readFile(new URL('tech/index.html', distRoot), 'utf-8');
+const techLinks = [...techHtml.matchAll(/class="tech-link"[^>]*href="([^"]+)"|href="([^"]+)"[^>]*class="tech-link"/g)].map((m) => m[1] ?? m[2]);
+assert.deepEqual(techLinks, ['/posts/fixture-impl-01', '/posts/fixture-impl-02'], '技術記事一覧の対象・順序が違います');
+assert.doesNotMatch(techHtml, /fixture-philosophy/, '対象外のシリーズが技術記事一覧に出ています');
 // florigen.ai は公開前で Basic 認証がかかっている。Header / Footer から読者を
 // 認証画面へ送らない。公開後に src/consts.ts の PARENT_SITE_LINK_ENABLED を
 // true にしたときは、逆に両方のリンクが戻っていることを確かめる

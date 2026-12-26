@@ -1,0 +1,21 @@
+---
+/**
+ * 技術記事一覧（/tech）の描画を、認証情報なしで確かめる fixture。
+ * 本物の src/pages/tech.astro は getPosts() を呼ぶので、同じ選別関数と
+ * 一覧コンポーネントへ fixture の記事を渡す。
+ */
+import TechArticleList from '../../../../src/components/TechArticleList.astro';
+import { getTechPosts } from '../../../../src/lib/tech-posts';
+
+export const prerender = true;
+
+const posts = getTechPosts([
+  { slug: 'fixture-impl-02', title: 'AIと実装02；二本目', titlePrefix: 'AIと実装02', series: null, date: '2026-02-01', description: '二本目の概要' },
+  { slug: 'fixture-philosophy', title: 'AIと哲学01；対象外', titlePrefix: 'AIと哲学01', series: null, date: '2026-01-01', description: '' },
+  { slug: 'fixture-impl-01', title: 'AIと実装01；一本目', titlePrefix: 'AIと実装01', series: null, date: '2026-03-01', description: '一本目の概要' },
+]);
+---
+<html lang="ja">
+  <head><title>tech fixture</title></head>
+  <body><main><TechArticleList posts={posts} /></main></body>
+</html>

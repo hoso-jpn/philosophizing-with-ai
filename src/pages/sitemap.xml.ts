@@ -11,6 +11,7 @@ type SitemapEntry = { url: string; priority: string; changefreq: string; lastmod
 const staticPages: SitemapEntry[] = [
     { url: absoluteSiteUrl('/'), priority: '1.0', changefreq: 'daily' },
     { url: absoluteSiteUrl('/blog'), priority: '0.9', changefreq: 'daily' },
+    { url: absoluteSiteUrl('/tech'), priority: '0.8', changefreq: 'weekly' },
     { url: absoluteSiteUrl('/about'), priority: '0.8', changefreq: 'monthly' },
 ];
 
