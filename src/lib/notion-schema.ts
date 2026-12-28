@@ -113,6 +113,30 @@ export function codeSpan(text: string): string {
 }
 
 /**
+ * 改行を含む code 断片を、元のコードブロック（```）へ戻す。戻せない形なら null。
+ *
+ * Content に ```` ```text ```` で囲ったブロックを入力すると、Notion はそれを
+ * インラインコードの装飾へ変換し、`text\n効率 = …\n` という 1 つの code 断片にする。
+ * これを `` ` `` で囲うと改行が空白へ畳まれ、言語名の「text」まで本文に出る
+ * （2026-12 に AIと哲学05・06 で確認）。
+ *
+ * 引用（`> `）の中では、2 行目以降の `> ` も断片の中に入っているので、そのまま通せる。
+ * 複数行のインラインコードと取り違えないよう、1 行目が言語名だけで、最後が改行で
+ * 終わり、前後に同じ行の本文が無い場合だけ戻す。
+ */
+function fencedBlock(text: string, before: string, after: string): string | null {
+  const standsAlone = /(?:^|\n)[ \t>]*$/.test(before) && (after === '' || after.startsWith('\n'));
+  if (!standsAlone || !/^[\w+#.-]*\n[\s\S]*\n[ \t>]*$/.test(text)) return null;
+  const longestRun = Math.max(2, ...[...text.matchAll(/`+/g)].map((m) => m[0].length));
+  const fence = '`'.repeat(longestRun + 1);
+  return `${fence}${text}${fence}`;
+}
+
+/** ここまでの原稿が、本文に書かれた HTML タグの属性値の途中で終わっているか */
+const endsInsideAttribute = (source: string) =>
+  /^<[A-Za-z][^<>]*=\s*(?:"[^"]*|'[^']*)$/.test(source.slice(Math.max(0, source.lastIndexOf('<'))));
+
+/**
  * Content を marked へ渡す原稿として組み立てる。
  *
  * Notion の rich_text プロパティへ `**bold**` や `[label](url)` を入力すると、
@@ -130,27 +154,42 @@ export function codeSpan(text: string): string {
  * ラベルに `]`、URL に `)` や空白が含まれても壊れない。
  * インラインコードだけは Markdown のまま置く。HTML の `<code>` にすると中身が
  * Markdown として再解釈されてしまい、コードの意味が失われるため。
+ *
+ * **本文に書かれたタグの属性値の中では、何も復元しない。** Gutenberg HTML の
+ * `<a href="https://…">` に対しても Notion は URL へ自動でリンクを付けるので、
+ * それを `<a>` に戻すと `<a href="<a href="…">…</a>">` という壊れた入れ子になり、
+ * 本文にタグの切れ端が表示される（2026-12 に AIと生物学01・03 で確認）。
  */
 export function markdown(items: RichTextItem[]): string {
-  return items
-    .map((item) => {
-      const a = item.annotations;
-      const decorated = ANNOTATION_KEYS.some((key) => a?.[key] === true);
-      const href = isBareDomainAutolink(item) ? null : item.href;
-      if (!decorated && !href) return item.plain_text;
+  let source = '';
+  items.forEach((item, index) => {
+    source += markdownFragment(item, source, items[index + 1]?.plain_text ?? '');
+  });
+  return source;
+}
 
-      // code の中身は marked がエスケープするので、ここでは触らない
-      let text = a?.code ? codeSpan(item.plain_text) : escapeHtml(item.plain_text);
+function markdownFragment(item: RichTextItem, before: string, after: string): string {
+  const a = item.annotations;
+  const decorated = ANNOTATION_KEYS.some((key) => a?.[key] === true);
+  const href = isBareDomainAutolink(item) ? null : item.href;
+  if (!decorated && !href) return item.plain_text;
+  if (endsInsideAttribute(before)) return item.plain_text;
 
-      if (a?.bold) text = `<strong>${text}</strong>`;
-      if (a?.italic) text = `<em>${text}</em>`;
-      if (a?.strikethrough) text = `<del>${text}</del>`;
-      if (a?.underline) text = `<u>${text}</u>`;
-      if (href) text = `<a href="${escapeAttribute(href)}">${text}</a>`;
+  if (a?.code && !href) {
+    const block = fencedBlock(item.plain_text, before, after);
+    if (block !== null) return block;
+  }
 
-      return text;
-    })
-    .join('');
+  // code の中身は marked がエスケープするので、ここでは触らない
+  let text = a?.code ? codeSpan(item.plain_text) : escapeHtml(item.plain_text);
+
+  if (a?.bold) text = `<strong>${text}</strong>`;
+  if (a?.italic) text = `<em>${text}</em>`;
+  if (a?.strikethrough) text = `<del>${text}</del>`;
+  if (a?.underline) text = `<u>${text}</u>`;
+  if (href) text = `<a href="${escapeAttribute(href)}">${text}</a>`;
+
+  return text;
 }
 
 /**
