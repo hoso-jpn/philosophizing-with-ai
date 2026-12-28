@@ -240,6 +240,13 @@ describe('markdown: Notion の装飾を marked へ渡せる形に戻す', () => 
     assert.equal(md, '<code>bench/llm_engine_bench.py</code>');
   });
 
+  it('末尾にスラッシュが付いた自動リンク（http://prereg.md/ など）も外す', () => {
+    // 2026-12 に公開版の AIと実装02 で、6 箇所ともこの形で残っていた
+    assert.equal(markdown([frag('prereg.md', ann(), 'http://prereg.md/')]), 'prereg.md');
+    const md = markdown([frag('<code>docs/'), frag('plan.md', ann(), 'http://plan.md/'), frag('</code>')]);
+    assert.equal(md, '<code>docs/plan.md</code>');
+  });
+
   it('自動リンクを外しても、ほかの装飾は残す', () => {
     assert.equal(markdown([frag('plan.md', ann({ bold: true }), 'http://plan.md')]), '<strong>plan.md</strong>');
   });
@@ -252,6 +259,11 @@ describe('markdown: Notion の装飾を marked へ渡せる形に戻す', () => 
     assert.equal(
       markdown([frag('example.com', ann(), 'http://example.com/path')]),
       '<a href="http://example.com/path">example.com</a>',
+    );
+    // ラベル自体が URL のリンクは、書き手が見せたい URL なので残す
+    assert.equal(
+      markdown([frag('https://example.com/', ann(), 'https://example.com/')]),
+      '<a href="https://example.com/">https://example.com/</a>',
     );
   });
 

@@ -60,7 +60,7 @@ export const FEATURED_POST_SELECTIONS: readonly FeaturedPostSelection[] = [
   {
     slug: 'rtx-5090-qwen38-flash-next-freetoken',
     summary:
-      'RTX 5090一枚で125B級のMoEモデルを動かし、測定した生成速度とPCIe・RAM帯域の上限まで記録した実装記事。抽象的な議論だけでなく、手を動かした検証も残しています。',
+      'RTX 5090一枚で125B級のMoEモデルを動かし、平均約65 tok/sを確かめた実装記事。速さを考えるとき、GPUだけでなくRAMの容量とPCIeの帯域がなぜ関わるのかを、測った数字とともに整理します。',
   },
 ];
 
