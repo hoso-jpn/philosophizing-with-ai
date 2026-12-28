@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { marked } from 'marked';
 
 import {
   NotionSchemaError,
@@ -276,6 +277,77 @@ describe('markdown: Notion の装飾を marked へ渡せる形に戻す', () => 
       markdown([frag('前'), frag('太', ann({ bold: true })), frag('後')]),
       '前<strong>太</strong>後',
     );
+  });
+});
+
+describe('markdown: 本文に書かれた HTML の属性値を壊さない', () => {
+  it('<a href="…"> の URL に Notion が付けたリンクは外す', () => {
+    // AIと生物学01・03 の参考文献。<a href="<a href="…">…</a>"> になっていた
+    const url = 'https://www.example.com/paper.pdf?utm_content=buffer79b4';
+    const md = markdown([
+      frag('<p>（<a href="'),
+      frag(url, ann(), url),
+      frag('">Dropoutの基本論文</a>）</p>'),
+    ]);
+    assert.equal(md, `<p>（<a href="${url}">Dropoutの基本論文</a>）</p>`);
+  });
+
+  it('Notion が href を正規化していても、属性値の中では元の文字列を使う', () => {
+    const md = markdown([
+      frag("<a class='x' href='"),
+      frag('https://example.com', ann(), 'https://example.com/'),
+      frag("'>L</a>"),
+    ]);
+    assert.equal(md, "<a class='x' href='https://example.com'>L</a>");
+  });
+
+  it('タグの外にあるリンクは、直前にタグがあっても残す', () => {
+    const url = 'https://example.com';
+    assert.equal(
+      markdown([frag('<p class="a">'), frag(url, ann(), url), frag('</p>')]),
+      `<p class="a"><a href="${url}">${url}</a></p>`,
+    );
+    assert.equal(markdown([frag('a < b = "'), frag('L', ann(), url)]), `a < b = "<a href="${url}">L</a>`);
+  });
+});
+
+describe('markdown: コードブロックを復元する', () => {
+  const code = ann({ code: true });
+
+  it('言語名で始まる複数行の code 断片は fenced code block に戻す', () => {
+    // AIと哲学05・06 の式。1 行に畳まれ、先頭に「text」が表示されていた
+    const md = markdown([
+      frag('概念的には、\n\n'),
+      frag('text\nIPW\n= 正答率\n  / 消費電力\n', code),
+      frag('\n\nである。'),
+    ]);
+    assert.equal(md, '概念的には、\n\n```text\nIPW\n= 正答率\n  / 消費電力\n```\n\nである。');
+    const html = String(marked(md));
+    assert.match(html, /<pre><code class="language-text">IPW\n= 正答率\n  \/ 消費電力\n<\/code><\/pre>/);
+  });
+
+  it('引用の中のコードブロックも戻す', () => {
+    const md = markdown([
+      frag('> 効率は普通、\n>\n> '),
+      frag('text\n> 効率 = 成果 / 資源\n> ', code),
+      frag('\n>\n> のように表せる。'),
+    ]);
+    const html = String(marked(md));
+    assert.match(html, /<blockquote>[\s\S]*<pre><code class="language-text">効率 = 成果 \/ 資源\n<\/code><\/pre>[\s\S]*<\/blockquote>/);
+    assert.match(html, /<p>のように表せる。<\/p>/);
+  });
+
+  it('中にバッククォートの連続があれば、それより長い区切りを使う', () => {
+    assert.equal(markdown([frag('md\n```\nx\n```\n', code)]), '````md\n```\nx\n```\n````');
+  });
+
+  it('コードブロックと言い切れない形はインラインのまま残す', () => {
+    // 1 行だけ・同じ行に本文がある・1 行目が言語名でない・改行で終わらない
+    assert.equal(markdown([frag('G×E', code)]), '`G×E`');
+    assert.equal(markdown([frag('前'), frag('a\nb\n', code)]), '前`a\nb\n`');
+    assert.equal(markdown([frag('a\nb\n', code), frag('後')]), '`a\nb\n`後');
+    assert.equal(markdown([frag('x = 1\ny = 2\n', code)]), '`x = 1\ny = 2\n`');
+    assert.equal(markdown([frag('a\nb', code)]), '`a\nb`');
   });
 });
 
