@@ -202,13 +202,15 @@ function markdownFragment(item: RichTextItem, before: string, after: string): st
  *
  * legacy Content のリンクは本文中の `<a href>` として書くので、
  * Notion の href は自動で付いたものしかない。
- * 「ラベルが http(s):// を外した href そのもの」の場合だけリンクを外し、
+ * 「ラベルが http(s):// と末尾の / を外した href そのもの」の場合だけリンクを外し、
  * ほかのリンクはそのまま残す。
  */
 function isBareDomainAutolink(item: RichTextItem): boolean {
   const { href, plain_text: text } = item;
   if (!href || !text) return false;
-  return href === `http://${text}` || href === `https://${text}`;
+  // Notion の API は、同じリンクを `http://prereg.md/` と末尾スラッシュ付きで返すことがある
+  const target = href.replace(/^https?:\/\//, '');
+  return target !== href && (target === text || target === `${text}/`);
 }
 
 function extractTags(prop: z.infer<typeof tagsProp>): string[] {
