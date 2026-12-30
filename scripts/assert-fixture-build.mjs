@@ -176,7 +176,7 @@ assert.match(
 );
 assert.match(
   homeHtml,
-  /<meta name="description" content="AIとの対話、研究、実装を通じて、[^"]*各シリーズの代表記事から[^"]*">/,
+  /<meta name="description" content="AIとの対話、研究、実装を通じて、[^"]*テーマごとの読書ルートから[^"]*">/,
   'トップ専用の meta description が出ていません',
 );
 
@@ -219,6 +219,7 @@ assert.match(
 );
 assert.match(homeHtml, /id="routes-heading"[^>]*>初めての方へ</, '「初めての方へ」の見出しがありません');
 assert.match(homeHtml, /<ol class="route-steps"/, '読む順が ol で出ていません');
+assert.match(homeHtml, /関心のあるテーマから、読む順番を選べるようにしています。/, '読書ルートのリード文が出ていません');
 assert.match(homeHtml, /fixture の思索ルートの紹介文。/, 'ルートの紹介文が出ていません');
 
 // 順序は定義のとおりで決定的、かつ同じ記事が 2 回出ない。

@@ -16,7 +16,7 @@ export const HOME_HEADING = 'AIと哲学・研究・実装の記録';
 export const HOME_PAGE_TITLE = `${HOME_HEADING} | ${SITE_TITLE}`;
 
 export const HOME_META_DESCRIPTION =
-  'AIとの対話、研究、実装を通じて、意識・自由意志・価値や意味、統計学・生物学・AI技術を考える個人ブログ。各シリーズの代表記事から、関心のあるテーマを読み始められます。';
+  'AIとの対話、研究、実装を通じて、意識・自由意志・価値や意味、統計学・生物学・AI技術を考える個人ブログ。テーマごとの読書ルートから、関心のあるテーマを読み始められます。';
 
 /** 主見出しの直後に置く紹介文。段落ごとに 1 要素。 */
 export const HOME_INTRO_PARAGRAPHS: readonly string[] = [

@@ -23,7 +23,7 @@ describe('groupPostsByMonth', () => {
     );
   });
 
-  it('同じ月の記事は 1 つにまとめ、渡された順を保つ', () => {
+  it('同じ月の記事は 1 つにまとめ、新しい順に並べる', () => {
     const groups = groupPostsByMonth([
       post('first', '2026-09-02'),
       post('other', '2026-10-11'),
@@ -32,8 +32,32 @@ describe('groupPostsByMonth', () => {
 
     assert.deepEqual(
       groups.map((group) => group.posts.map((p) => p.slug)),
-      [['other'], ['first', 'second']],
+      [['other'], ['second', 'first']],
     );
+  });
+
+  it('同じ日の記事は、公開時刻の新しい順に並べる', () => {
+    const [group] = groupPostsByMonth([
+      post('morning', '2025-12-11T03:12:00.000Z'),
+      post('evening', '2025-12-11T10:45:00.000Z'),
+      post('noon', '2025-12-11T06:11:00.000Z'),
+    ]);
+
+    assert.deepEqual(group.posts.map((p) => p.slug), ['evening', 'noon', 'morning']);
+  });
+
+  it('日時まで同じ記事は、入力順によらずシリーズ順、連番の大きい順に並べる', () => {
+    const posts = [
+      { ...post('impl-03', '2026-12-29'), titlePrefix: 'AIと実装03' },
+      { ...post('phil-15', '2026-12-29'), titlePrefix: 'AIと哲学15' },
+      { ...post('phil-16', '2026-12-29'), titlePrefix: 'AIと哲学16' },
+      post('no-series', '2026-12-29'),
+    ];
+    const expected = ['phil-16', 'phil-15', 'impl-03', 'no-series'];
+
+    for (const input of [posts, [...posts].reverse()]) {
+      assert.deepEqual(groupPostsByMonth(input)[0].posts.map((p) => p.slug), expected);
+    }
   });
 
   it('年が違う同じ月を混ぜない', () => {
