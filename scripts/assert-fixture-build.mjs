@@ -223,7 +223,7 @@ assert.match(homeHtml, /fixture の思索ルートの紹介文。/, 'ルート�
 
 // 順序は定義のとおりで決定的、かつ同じ記事が 2 回出ない。
 // 通常の a 要素なので JavaScript 無しでも移動できる
-const routeHrefs = [...homeHtml.matchAll(/<a href="([^"]+)" class="route-link"/g)].map((m) => m[1]);
+const routeHrefs = [...homeHtml.matchAll(/<a class="route-link"[^>]* href="([^"]+)"/g)].map((m) => m[1]);
 assert.deepEqual(
   routeHrefs,
   ['/posts/fixture-implementation', '/posts/fixture-philosophy', '/posts/fixture-statistics'],
