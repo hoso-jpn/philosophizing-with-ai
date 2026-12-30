@@ -107,7 +107,8 @@ const postsByMonth = groupPostsByMonth(posts);
         padding: 0.4rem 0;
         color: var(--text-muted);
       }
-      .month-label { display: inline; font-size: 1.1rem; }
+      /* 見出しの既定色（global.css）を外し、開閉の行全体で色をそろえる */
+      .month-label { display: inline; font-size: 1.1rem; color: inherit; }
       .month-count { font-size: 0.85rem; }
       .month-summary:hover { color: var(--green-bright); }
 
