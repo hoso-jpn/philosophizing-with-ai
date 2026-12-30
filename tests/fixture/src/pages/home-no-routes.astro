@@ -1,31 +1,36 @@
 ---
 /**
- * 代表記事が 1 件も解決できない場合のトップページ。
+ * 読書ルートの記事が 1 件も解決できない場合のトップページ。
  *
  * Notion 側で対象記事を下書きへ戻した・Slug を変えた、という状況がこれにあたる。
  * 「初めての方へ」の見出しと枠だけが残るのを防ぎつつ、主見出し・紹介文と
  * 既存の記事一覧は壊れずに残ることを、出力として確かめる。
  */
 import BaseHead from '../../../../src/components/BaseHead.astro';
-import FeaturedPosts from '../../../../src/components/FeaturedPosts.astro';
 import HomeIntro from '../../../../src/components/HomeIntro.astro';
+import ReadingRoutes from '../../../../src/components/ReadingRoutes.astro';
 import { HOME_META_DESCRIPTION, HOME_PAGE_TITLE } from '../../../../src/consts';
-import { resolveFeaturedPosts, type FeaturedPostSource } from '../../../../src/lib/featured-posts';
+import { resolveReadingRoutes, type ReadingRouteSource } from '../../../../src/lib/reading-routes';
 
 export const prerender = true;
 
-const posts: FeaturedPostSource[] = [
+const posts: ReadingRouteSource[] = [
   {
     slug: 'fixture-philosophy',
     title: 'AIと哲学01；fixture の哲学記事',
     titlePrefix: 'AIと哲学01',
-    date: '2025-12-10',
   },
 ];
 
-const featured = resolveFeaturedPosts(posts, [
-  { slug: 'fixture-gone-1', summary: '公開一覧に無い記事。' },
-  { slug: 'fixture-gone-2', summary: '公開一覧に無い記事。' },
+const reading = resolveReadingRoutes(posts, [
+  {
+    name: 'fixture の空のルート',
+    summary: '公開一覧に無い記事だけのルート。',
+    steps: [
+      { slug: 'fixture-gone-1', label: '公開一覧に無い記事' },
+      { slug: 'fixture-gone-2', label: '公開一覧に無い記事' },
+    ],
+  },
 ]);
 ---
 
@@ -37,7 +42,7 @@ const featured = resolveFeaturedPosts(posts, [
   <body>
     <main>
       <HomeIntro />
-      <FeaturedPosts posts={featured.posts} />
+      <ReadingRoutes routes={reading.routes} />
       <section>
         <h2>シリーズ別</h2>
         <ul class="archive-list">
