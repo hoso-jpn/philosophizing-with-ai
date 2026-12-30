@@ -1,5 +1,6 @@
 ---
 import { PARENT_SITE_LINK_ENABLED, PARENT_SITE_URL } from '../consts';
+import { RSS_PATH } from '../lib/site-urls';
 
 const today = new Date();
 ---
@@ -7,9 +8,12 @@ const today = new Date();
 <footer>
 	<div class="footer-inner">
 		<span class="copy">© {today.getFullYear()} Philosophizing with AI</span>
-		{PARENT_SITE_LINK_ENABLED && (
-			<a href={PARENT_SITE_URL} target="_blank" rel="noreferrer" class="footer-link">Florigen AI</a>
-		)}
+		<div class="footer-links">
+			<a href={RSS_PATH} class="footer-link">RSSで更新を受け取る</a>
+			{PARENT_SITE_LINK_ENABLED && (
+				<a href={PARENT_SITE_URL} target="_blank" rel="noreferrer" class="footer-link">Florigen AI</a>
+			)}
+		</div>
 	</div>
 </footer>
 <style>
@@ -33,6 +37,11 @@ const today = new Date();
 		letter-spacing: 0.05em;
 		color: var(--text-muted);
 	}
+	.footer-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5em 1.5em;
+	}
 	.footer-link {
 		font-size: 12px;
 		font-family: var(--font-mono);
@@ -42,6 +51,11 @@ const today = new Date();
 	}
 	.footer-link:hover {
 		color: var(--green-bright);
+	}
+	/* 暗い配色では既定の focus ring が見えにくい。キーボード操作の現在地を必ず残す */
+	.footer-link:focus-visible {
+		outline: 2px solid var(--green-bright);
+		outline-offset: 3px;
 	}
 	@media (max-width: 640px) {
 		.footer-inner {

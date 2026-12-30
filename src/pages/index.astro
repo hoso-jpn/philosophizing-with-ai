@@ -8,6 +8,7 @@ import { HOME_META_DESCRIPTION, HOME_PAGE_TITLE } from '../consts';
 import { getPosts } from '../lib/notion';
 import { getSlugFromTag } from '../lib/tag-slugs';
 import { groupPostsBySeries } from '../lib/series';
+import { groupPostsByMonth } from '../lib/monthly-archive';
 import { resolveFeaturedPosts } from '../lib/featured-posts';
 
 const posts = await getPosts();
@@ -43,14 +44,8 @@ const sortedTags = Object.entries(tagCounts)
 // 新しい「AIと◯◯」シリーズが増えてもこのファイルの変更は不要。
 const postsBySeries = groupPostsBySeries(posts);
 
-// 3. 月別アーカイブの作成
-const postsByMonth = posts.reduce((acc, post) => {
-  const date = new Date(post.date);
-  const month = `${date.getFullYear()}年${date.getMonth() + 1}月`;
-  if (!acc[month]) acc[month] = [];
-  acc[month].push(post);
-  return acc;
-}, {} as Record<string, any[]>);
+// 3. 月別アーカイブの作成（新しい月から）
+const postsByMonth = groupPostsByMonth(posts);
 ---
 
 <!doctype html>
@@ -171,11 +166,11 @@ const postsByMonth = posts.reduce((acc, post) => {
       <!-- 5. 月別 -->
       <section>
         <h2>月別</h2>
-        {Object.keys(postsByMonth).sort().reverse().map(month => (
+        {postsByMonth.map(({ label, posts: monthPosts }) => (
           <div style="margin-bottom: 1.5rem;">
-            <h3 style="font-size: 1.1rem; color: var(--text-muted); border-left: 4px solid var(--border); padding-left: 10px;">{month}</h3>
+            <h3 style="font-size: 1.1rem; color: var(--text-muted); border-left: 4px solid var(--border); padding-left: 10px;">{label}</h3>
             <ul class="archive-list">
-              {postsByMonth[month].map(post => (
+              {monthPosts.map(post => (
                 <li class="archive-item">
                   <div class="archive-date">{formatDate(post.date)}</div>
                   <a href={`/posts/${post.slug || post.id}`} class="archive-link">{post.title}</a>
