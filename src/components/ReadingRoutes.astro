@@ -1,0 +1,117 @@
+---
+/**
+ * トップページ「初めての方へ」：テーマごとの読書ルート。
+ *
+ * 受け取るのは `resolveReadingRoutes()` が解決済みの配列だけ。**存在しない slug は
+ * ここへ届かない**ので、このコンポーネントが 404 へのリンクを作ることはない。
+ *
+ * ルートが 1 つも無ければ、section ごと何も出さない。見出しと枠線だけが残った
+ * 空のセクションは、記事一覧が壊れているのか意図的に空なのか読者に判別できない。
+ *
+ * 読む順に意味があるので ol を使う。リンクは通常の a 要素で、JavaScript 無しでも移動できる。
+ */
+import type { ReadingRoute } from '../lib/reading-routes';
+
+interface Props {
+	routes: readonly ReadingRoute[];
+	/** 見出しの下に置く 1 行。省略時は既定の文言 */
+	lead?: string;
+}
+
+const { routes, lead = '関心のあるテーマから、1 本目を選べるようにしています。' } = Astro.props;
+---
+
+{
+	routes.length > 0 && (
+		<section class="routes" aria-labelledby="routes-heading">
+			<h2 id="routes-heading">初めての方へ</h2>
+			<p class="routes-lead">{lead}</p>
+			<div class="routes-grid">
+				{routes.map((route) => (
+					<div class="route">
+						<h3 class="route-name">{route.name}</h3>
+						<p class="route-summary">{route.summary}</p>
+						<ol class="route-steps">
+							{route.links.map((link) => (
+								<li>
+									<a href={link.href} class="route-link">{link.text}</a>
+								</li>
+							))}
+						</ol>
+					</div>
+				))}
+			</div>
+		</section>
+	)
+}
+
+<style>
+	.routes {
+		margin-bottom: 3rem;
+	}
+	.routes-lead {
+		font-size: 0.9rem;
+		color: var(--text-muted);
+		margin: 0.6rem 0 1.2rem;
+	}
+	.routes-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+	.route {
+		background: var(--bg-card);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		padding: 1.1rem 1.2rem;
+		/* カード幅を親に閉じ込める。grid の既定 (auto) だと、折り返せない長い
+		   文字列があったときに列がページ幅を超えて横スクロールが出る */
+		min-width: 0;
+	}
+	.route-name {
+		font-size: 1.05rem;
+		line-height: 1.5;
+		margin: 0 0 0.4rem;
+		color: var(--green-light);
+	}
+	.route-summary {
+		margin: 0 0 0.8rem;
+		font-size: 0.88rem;
+		line-height: 1.7;
+		color: var(--text-muted);
+		overflow-wrap: anywhere;
+	}
+	.route-steps {
+		margin: 0;
+		padding-left: 1.4rem;
+		font-size: 0.92rem;
+	}
+	.route-steps li {
+		margin: 0.45rem 0;
+		line-height: 1.6;
+	}
+	.route-link {
+		color: var(--text);
+		text-decoration: none;
+		/* 日本語の長い見出しを、狭い画面でカードの外へ出さない */
+		overflow-wrap: anywhere;
+	}
+	.route-link:hover {
+		color: var(--green-bright);
+		text-decoration: underline;
+	}
+	/* 暗い配色では既定の focus ring が見えにくい。キーボード操作の現在地を必ず残す */
+	.route-link:focus-visible {
+		outline: 2px solid var(--green-bright);
+		outline-offset: 3px;
+	}
+
+	@media (max-width: 600px) {
+		.routes-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.route {
+			padding: 1rem;
+		}
+	}
+</style>

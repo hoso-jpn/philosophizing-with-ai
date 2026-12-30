@@ -161,11 +161,11 @@ assert.ok(commentsHtml.indexOf('id="article-comments-heading"') < commentsHtml.i
 const disabledHtml = await readFile(new URL('no-series/index.html', distRoot), 'utf-8');
 assert.doesNotMatch(disabledHtml, /giscus\.app|class="article-comments"/);
 
-// ---- トップページの見出し・紹介文・代表記事（Issue #31） ----
+// ---- トップページの見出し・紹介文・読書ルート（Issue #31） ----
 //
 // 本物の src/pages/index.astro は getPosts() を通るので Notion の認証情報が要る。
 // 認証を持たない CI ではトップページが 1 度も描かれないため、同じコンポーネントへ
-// fixture の記事を渡したページを検査する。**代表記事が実際に出る正のケース**を見るのが
+// fixture の記事を渡したページを検査する。**読書ルートが実際に出る正のケース**を見るのが
 // 要点で、「本番 slug は fixture に無いので常に空」という検査だけにしない。
 const homeHtml = await readFile(new URL('home/index.html', distRoot), 'utf-8');
 
@@ -211,66 +211,61 @@ assert.match(
   'About への導線がありません',
 );
 
-// 「初めての方へ」：代表記事が実際に描かれている
+// 「初めての方へ」：読書ルートが実際に描かれている
 assert.match(
   homeHtml,
-  /<section class="featured" aria-labelledby="featured-heading"/,
-  '代表記事セクションが semantic でありません',
+  /<section class="routes" aria-labelledby="routes-heading"/,
+  '読書ルートのセクションが semantic でありません',
 );
-assert.match(homeHtml, /id="featured-heading"[^>]*>初めての方へ</, '「初めての方へ」の見出しがありません');
+assert.match(homeHtml, /id="routes-heading"[^>]*>初めての方へ</, '「初めての方へ」の見出しがありません');
+assert.match(homeHtml, /<ol class="route-steps"/, '読む順が ol で出ていません');
+assert.match(homeHtml, /fixture の思索ルートの紹介文。/, 'ルートの紹介文が出ていません');
 
-// 順序は選定設定のとおりで決定的、かつ同じ記事が 2 回出ない。
+// 順序は定義のとおりで決定的、かつ同じ記事が 2 回出ない。
 // 通常の a 要素なので JavaScript 無しでも移動できる
-const featuredHrefs = [...homeHtml.matchAll(/<a href="([^"]+)" class="featured-link"/g)].map((m) => m[1]);
+const routeHrefs = [...homeHtml.matchAll(/<a href="([^"]+)" class="route-link"/g)].map((m) => m[1]);
 assert.deepEqual(
-  featuredHrefs,
+  routeHrefs,
   ['/posts/fixture-implementation', '/posts/fixture-philosophy', '/posts/fixture-statistics'],
-  '代表記事の順序が選定設定どおりではありません',
+  '読書ルートの順序が定義どおりではありません',
 );
-assert.equal(new Set(featuredHrefs).size, featuredHrefs.length, '代表記事が重複しています');
-for (const href of featuredHrefs) {
-  assert.match(href, /^\/posts\//, '代表記事のリンクが相対パスではありません（D-13）');
-}
 
 // 公開記事一覧に無い slug は **リンクにしない**。ここが緩むと、下書きへ戻した記事へ
 // トップページから 404 を張ったままビルドが成功する
 assert.doesNotMatch(homeHtml, /fixture-unpublished/, '公開一覧に無い slug がトップに出ています');
 
-// 記事タイトルは記事データ側が正。選定設定に固定文字列を持たない
+// 連番は記事データ側が正。定義に固定文字列を持たない
 assert.match(
   homeHtml,
-  /class="featured-link"[^>]*>AIと哲学01；fixture の哲学記事<\/a>/,
-  '代表記事のタイトルが記事データから来ていません',
+  /class="route-link"[^>]*>哲学01：哲学の見出し<\/a>/,
+  'ルートの連番が記事データから来ていません',
 );
-assert.match(homeHtml, /<span class="featured-series"[^>]*>AIと実装<\/span>/, 'シリーズ名が出ていません');
-assert.match(homeHtml, /<time datetime="2025-12-11T00:00:00.000Z">/, '公開日が semantic time でありません');
-assert.match(homeHtml, /fixture の統計記事の紹介文。/, '代表記事の紹介文が出ていません');
 
-// 代表記事の追加で、既存の記事一覧への導線が消えていないこと
+// 読書ルートの追加で、既存の記事一覧への導線が消えていないこと
 assert.match(homeHtml, /<h2>シリーズ別<\/h2>/, '既存のシリーズ別セクションが消えています');
 
-// 代表記事が 1 件も解決できない場合、セクションごと出さない。
+// 読書ルートの記事が 1 件も解決できない場合、セクションごと出さない。
 // 見出しと枠だけが残ると、壊れているのか意図的に空なのか読者に区別が付かない。
 // 主見出し・紹介文・既存一覧はそのまま残る
-const homeEmptyHtml = await readFile(new URL('home-no-featured/index.html', distRoot), 'utf-8');
-assert.doesNotMatch(homeEmptyHtml, /class="featured"/, '代表記事が無いのに空のセクションが出ています');
-assert.doesNotMatch(homeEmptyHtml, /初めての方へ/, '代表記事が無いのに見出しだけ残っています');
-assert.match(homeEmptyHtml, /<h1 class="home-heading"/, '代表記事が無いと主見出しまで消えています');
-assert.match(homeEmptyHtml, /AIとの対話と、研究・実装の経験を手がかりに/, '代表記事が無いと紹介文まで消えています');
-assert.match(homeEmptyHtml, /<h2>シリーズ別<\/h2>/, '代表記事が無いと既存一覧まで壊れています');
+const homeEmptyHtml = await readFile(new URL('home-no-routes/index.html', distRoot), 'utf-8');
+assert.doesNotMatch(homeEmptyHtml, /class="routes"/, '読書ルートが無いのに空のセクションが出ています');
+assert.doesNotMatch(homeEmptyHtml, /初めての方へ/, '読書ルートが無いのに見出しだけ残っています');
+assert.match(homeEmptyHtml, /<h1 class="home-heading"/, '読書ルートが無いと主見出しまで消えています');
+assert.match(homeEmptyHtml, /AIとの対話と、研究・実装の経験を手がかりに/, '読書ルートが無いと紹介文まで消えています');
+assert.match(homeEmptyHtml, /<h2>シリーズ別<\/h2>/, '読書ルートが無いと既存一覧まで壊れています');
 assert.match(homeEmptyHtml, /href="\/posts\/fixture-philosophy"/, '既存の公開記事への導線が失われています');
 
-// **見た目が本当に当たるか。** 長いタイトル・紹介文をスマートフォン幅で
+// **見た目が本当に当たるか。** 長い見出し・紹介文をスマートフォン幅で
 // 折り返す指定が、scope 属性の食い違いで 1 つも当たらない状態を弾く
 const homeCss = await emittedCss(homeHtml, { requireLinkedSheet: false });
 assertScopedStyleApplies(homeCss, 'home-heading', 'overflow-wrap:anywhere', homeHtml);
-assertScopedStyleApplies(homeCss, 'featured-title', 'overflow-wrap:anywhere', homeHtml);
-assertScopedStyleApplies(homeCss, 'featured-summary', 'overflow-wrap:anywhere', homeHtml);
+assertScopedStyleApplies(homeCss, 'route-link', 'overflow-wrap:anywhere', homeHtml);
+assertScopedStyleApplies(homeCss, 'route-summary', 'overflow-wrap:anywhere', homeHtml);
 // grid の列は既定 (auto) だと中身の最小幅で広がる。min-width:0 が無いと
 // 折り返せない長い文字列でカードがページ幅を超え、横スクロールが出る
-assertScopedStyleApplies(homeCss, 'featured-item', 'min-width:0', homeHtml);
+assertScopedStyleApplies(homeCss, 'route', 'min-width:0', homeHtml);
 // 暗い配色では既定の focus ring が見えにくい。キーボード操作の現在地を必ず残す
-for (const className of ['featured-link', 'home-about-link']) {
+for (const className of ['route-link', 'home-about-link']) {
   assert.match(
     homeCss,
     new RegExp(`\\.${className}\\[data-astro-cid-[a-z0-9]+\\]:focus-visible\\{[^}]*outline:`),
