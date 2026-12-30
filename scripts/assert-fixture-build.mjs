@@ -307,15 +307,14 @@ const techHtml = await readFile(new URL('tech/index.html', distRoot), 'utf-8');
 const techLinks = [...techHtml.matchAll(/class="tech-link"[^>]*href="([^"]+)"|href="([^"]+)"[^>]*class="tech-link"/g)].map((m) => m[1] ?? m[2]);
 assert.deepEqual(techLinks, ['/posts/fixture-impl-01', '/posts/fixture-impl-02'], '技術記事一覧の対象・順序が違います');
 assert.doesNotMatch(techHtml, /fixture-philosophy/, '対象外のシリーズが技術記事一覧に出ています');
-// florigen.ai は公開前で Basic 認証がかかっている。Header / Footer から読者を
-// 認証画面へ送らない。公開後に src/consts.ts の PARENT_SITE_LINK_ENABLED を
-// true にしたときは、逆に両方のリンクが戻っていることを確かめる
+// 親サイト florigen.ai へのリンクは src/consts.ts の PARENT_SITE_LINK_ENABLED で出し分ける。
+// true なら Header / Footer の両方に出ていること、false ならどこにも出ていないことを確かめる
 assert.match(html, /<header[\s>]/, '記事 fixture に Header が描画されていません');
 assert.match(html, /<footer[\s>]/, '記事 fixture に Footer が描画されていません');
 if (PARENT_SITE_LINK_ENABLED) {
   assert.equal((html.match(/href="https:\/\/florigen\.ai"/g) ?? []).length, 2, 'Header / Footer の florigen.ai へのリンクが揃っていません');
 } else {
-  assert.doesNotMatch(html, /href="https:\/\/florigen\.ai\/?"/, '公開前の florigen.ai へのリンクが出ています');
+  assert.doesNotMatch(html, /href="https:\/\/florigen\.ai\/?"/, '非表示にしたはずの florigen.ai へのリンクが出ています');
 }
 
 console.log('fixture build output: renderer / media / URL / scoped-style / comments / home invariants are valid');
