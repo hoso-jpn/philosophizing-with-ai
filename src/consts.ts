@@ -27,9 +27,8 @@ export const HOME_INTRO_PARAGRAPHS: readonly string[] = [
 /**
  * 親サイト florigen.ai へのリンク（Header / Footer）。
  *
- * florigen.ai は公開前で Basic 認証がかかっており、読者がリンクを開くと認証画面に
- * 当たる。公開されるまでは `PARENT_SITE_LINK_ENABLED` を false にしてリンクを出さない。
- * 公開後はこの 1 行を true に戻せば Header / Footer の両方にリンクが戻る。
+ * 2026-12-30 に florigen.ai を公開したので表示している。親サイトを再び閉じるときは
+ * `PARENT_SITE_LINK_ENABLED` を false にすれば、Header / Footer の両方から外れる。
  */
-export const PARENT_SITE_LINK_ENABLED = false;
+export const PARENT_SITE_LINK_ENABLED = true;
 export const PARENT_SITE_URL = 'https://florigen.ai';
