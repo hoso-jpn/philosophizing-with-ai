@@ -176,7 +176,7 @@ assert.match(
 );
 assert.match(
   homeHtml,
-  /<meta name="description" content="AIとの対話、研究、実装を通じて、[^"]*各シリーズの代表記事から[^"]*">/,
+  /<meta name="description" content="AIとの対話、研究、実装を通じて、[^"]*テーマごとの読書ルートから[^"]*">/,
   'トップ専用の meta description が出ていません',
 );
 
