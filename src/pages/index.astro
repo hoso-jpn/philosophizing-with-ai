@@ -101,7 +101,19 @@ const postsByMonth = groupPostsByMonth(posts);
       .archive-date { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.2rem; }
       .archive-link { font-weight: 500; text-decoration: none; color: var(--text); line-height: 1.4; }
       .archive-link:hover { color: var(--green-bright); text-decoration: underline; }
+      .month { margin-bottom: 1rem; }
+      .month-summary {
+        cursor: pointer;
+        padding: 0.4rem 0;
+        color: var(--text-muted);
+      }
+      /* 見出しの既定色（global.css）を外し、開閉の行全体で色をそろえる */
+      .month-label { display: inline; font-size: 1.1rem; color: inherit; }
+      .month-count { font-size: 0.85rem; }
+      .month-summary:hover { color: var(--green-bright); }
+
       /* 暗い配色では既定の focus ring が見えにくい。キーボード操作の現在地を必ず残す */
+      .month-summary:focus-visible,
       .archive-link:focus-visible,
       .tag-item:focus-visible {
         outline: 2px solid var(--green-bright);
@@ -159,9 +171,13 @@ const postsByMonth = groupPostsByMonth(posts);
       <!-- 5. 月別 -->
       <section>
         <h2>月別</h2>
-        {postsByMonth.map(({ label, posts: monthPosts }) => (
-          <div style="margin-bottom: 1.5rem;">
-            <h3 style="font-size: 1.1rem; color: var(--text-muted); border-left: 4px solid var(--border); padding-left: 10px;">{label}</h3>
+        <!-- 同じ記事がシリーズ別にも出るので、最新の月だけ開いておく。details は JavaScript 無しでも開閉できる -->
+        {postsByMonth.map(({ label, posts: monthPosts }, index) => (
+          <details class="month" open={index === 0}>
+            <summary class="month-summary">
+              <h3 class="month-label">{label}</h3>
+              <span class="month-count">（{monthPosts.length}本）</span>
+            </summary>
             <ul class="archive-list">
               {monthPosts.map(post => (
                 <li class="archive-item">
@@ -170,7 +186,7 @@ const postsByMonth = groupPostsByMonth(posts);
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         ))}
       </section>
     </main>
