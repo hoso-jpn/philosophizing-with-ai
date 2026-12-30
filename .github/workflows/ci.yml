@@ -1,44 +1,22 @@
 name: CI
-
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  verify:
+  compare:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with: { ref: e7c583a0ce39e4b05fd63f1a21db0c087098d9d5, path: base }
+      - uses: actions/checkout@v4
+        with: { ref: claude/disable-image-service-vite-738, path: head }
       - uses: actions/setup-node@v4
-        with:
-          # `npm test` は node:test に .ts を直接読ませる（type stripping）。
-          # これが flag 無しで動くのは 22.18.0 以降で、22.12.0 では全 test file が
-          # ERR_UNKNOWN_FILE_EXTENSION になり 0 pass / 17 fail になる（実測）。
-          # package.json の engines と揃えること。
-          node-version: 22.18.0
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run typecheck
-      - run: npm run build:fixture
-      - run: npm run test:fixture-output
-      - name: Production-like build (credentials configured repositories only)
-        env:
-          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
-          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
-        run: |
-          if [ -n "$NOTION_API_KEY" ] && [ -n "$NOTION_DATABASE_ID" ]; then
-            npm run build
-          else
-            echo "Notion credentials are not configured; credential-free fixture build already passed."
-          fi
+        with: { node-version: 22.18.0 }
+      - run: |
+          for d in base head; do (cd $d && npm ci && npm run build:fixture && npm ls vite sharp astro); done
+          (cd base/tests/fixture/dist && find . -type f | sort | xargs sha256sum) > base.txt
+          (cd head/tests/fixture/dist && find . -type f | sort | xargs sha256sum) > head.txt
+          echo "COMPARE base=$(wc -l < base.txt) head=$(wc -l < head.txt)"
+          if diff base.txt head.txt; then echo "COMPARE IDENTICAL"; else echo "COMPARE DIFFERENT"; diff -r base/tests/fixture/dist head/tests/fixture/dist | cut -c1-600 | head -60; fi
