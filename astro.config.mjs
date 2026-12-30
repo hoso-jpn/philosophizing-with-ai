@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, passthroughImageService } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import vercel from '@astrojs/vercel'; // 末尾に /serverless は付けない
 
@@ -30,6 +30,12 @@ export default defineConfig({
     // 書いても効かない。出力は <slug>/index.html のままで、URL の正規化は
     // 上のリダイレクトルートが担う。
     trailingSlash: 'never',
+
+    // 画像の最適化は使っていない（記事の画像は download-image.ts が取り込み、そのまま配信する）。
+    // それでも webhook 用のサーバが残るため、アダプタが `/_image` を公開し、既定では sharp で
+    // 画像を変換する。sharp 0.35.4 より前は細工した AVIF でコードを実行されうる
+    // （GHSA-26w7-cxv4-gfx2）ので、変換しないサービスに替えて sharp を通らないようにする。
+    image: { service: passthroughImageService() },
 
     integrations: [
         mdx(),
